@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Varez Invesment | Compound Simulator</title>
+
+  <style>
+    :root {
+      --bg: #080808;
+      --panel: #111111;
+      --panel-soft: #181818;
+      --border: rgba(212, 175, 55, 0.24);
+      --border-soft: rgba(212, 175, 55, 0.14);
+      --gold: #d4af37;
+      --gold-bright: #f3d56b;
+      --text: #f4f4f4;
+      --muted: #a3a3a3;
+      --gray: #777777;
+      --white: #ffffff;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(212, 175, 55, 0.13), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(212, 175, 55, 0.08), transparent 28%),
+        linear-gradient(180deg, #050505 0%, #0b0b0b 100%);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      padding: 28px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 34px;
+      padding: 22px 26px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: rgba(17, 17, 17, 0.78);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .tagline {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .badge {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.12);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 44px;
+      line-height: 1.12;
+      letter-spacing: -0.8px;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 940px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(23, 23, 23, 0.92), rgba(12, 12, 12, 0.94));
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .card-title {
+      margin: 0 0 20px;
+      font-size: 21px;
+      color: var(--gold);
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #e5e5e5;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+    }
+
+    button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #f1d27a, #d4af37, #a77d16);
+      color: #080808;
+      font-size: 16px;
+      font-weight: 950;
+      cursor: pointer;
+      transition: 0.2s ease;
+      box-shadow: 0 18px 35px rgba(212, 175, 55, 0.25);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 22px 42px rgba(212, 175, 55, 0.32);
+    }
+
+    .small-text {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .metric {
+      padding: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.035);
+      min-height: 118px;
+    }
+
+    .metric-label {
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .metric-value {
+      color: var(--text);
+      font-size: clamp(20px, 1.5vw, 27px);
+      line-height: 1.25;
+      font-weight: 900;
+      word-break: normal;
+      overflow-wrap: normal;
+    }
+
+    .metric-value.gold {
+      color: var(--gold-bright);
+    }
+
+    .metric-value.status {
+      font-size: clamp(19px, 1.4vw, 25px);
+      line-height: 1.28;
+    }
+
+    .chart-card {
+      padding: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.035);
+      margin-bottom: 20px;
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+
+    .dot-gold {
+      background: var(--gold);
+    }
+
+    .dot-white {
+      background: #e5e5e5;
+    }
+
+    .dot-muted {
+      background: #777777;
+    }
+
+    .dot-soft-gold {
+      background: #8f7a34;
+    }
+
+    .canvas-wrap {
+      height: 430px;
+      border: 1px solid rgba(212, 175, 55, 0.12);
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .table-card {
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.035);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .table-header h3 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .table-header span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 14px 14px;
+      text-align: right;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #121212;
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: center;
+    }
+
+    td {
+      color: #e6e6e6;
+    }
+
+    tr:hover td {
+      background: rgba(212, 175, 55, 0.04);
+    }
+
+    .footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 1120px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px;
+      }
+
+      .header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .brand {
+        font-size: 27px;
+      }
+
+      .hero h1 {
+        font-size: 31px;
+      }
+
+      .hero p {
+        font-size: 14px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        min-height: auto;
+      }
+
+      .canvas-wrap {
+        height: 340px;
+      }
+
+      th, td {
+        font-size: 13px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="brand">VAREZ <span>INVESMENT</span></div>
+        <div class="tagline">Long-Term Investment Simulator</div>
+      </div>
+      <div class="badge">Compound Interest</div>
+    </header>
+
+    <section class="hero">
+      <h1>Simulasi Pertumbuhan Investasi</h1>
+      <p>
+        Bandingkan nilai nominal, nilai riil setelah inflasi, total setor nominal, dan total setor riil
+        agar pertumbuhan investasi terlihat lebih jujur.
+      </p>
+    </section>
+
+    <main class="layout">
+      <aside class="card">
+        <h2 class="card-title">Input Simulasi</h2>
+
+        <div class="form-group">
+          <label for="modalAwal">Modal Awal</label>
+          <input type="number" id="modalAwal" value="500000" min="0">
+        </div>
+
+        <div class="form-group">
+          <label for="setoranBulanan">Setoran Bulanan</label>
+          <input type="number" id="setoranBulanan" value="100000" min="0">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="returnTahunan">Return / Tahun (%)</label>
+            <input type="number" id="returnTahunan" value="10" step="0.1">
+          </div>
+
+          <div class="form-group">
+            <label for="inflasiTahunan">Inflasi / Tahun (%)</label>
+            <input type="number" id="inflasiTahunan" value="3" step="0.1">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="umurMulai">Umur Mulai</label>
+            <input type="number" id="umurMulai" value="20" min="1">
+          </div>
+
+          <div class="form-group">
+            <label for="umurAkhir">Umur Akhir</label>
+            <input type="number" id="umurAkhir" value="65" min="1">
+          </div>
+        </div>
+
+        <button onclick="hitung()">Hitung</button>
+
+        <div class="small-text">
+          Return nominal menunjukkan pertumbuhan angka. Return riil menunjukkan apakah investasi menang atau kalah dari inflasi.
+          Total setor riil menunjukkan nilai seluruh setoran jika dikonversi ke daya beli hari ini.
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Nilai Akhir Nominal</div>
+            <div class="metric-value gold" id="nilaiAkhir">Rp0</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Total Setor Nominal</div>
+            <div class="metric-value" id="totalSetor">Rp0</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Total Setor Riil Hari Ini</div>
+            <div class="metric-value" id="totalSetorRiil">Rp0</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Nilai Riil Hari Ini</div>
+            <div class="metric-value" id="nilaiRiil">Rp0</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Return Riil Tahunan</div>
+            <div class="metric-value status" id="returnRiil">0%</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-top">
+            <div class="chart-title">Projection Chart</div>
+
+            <div class="legend">
+              <div class="legend-item"><span class="dot dot-gold"></span> Nilai investasi</div>
+              <div class="legend-item"><span class="dot dot-white"></span> Nilai riil</div>
+              <div class="legend-item"><span class="dot dot-muted"></span> Setor nominal</div>
+              <div class="legend-item"><span class="dot dot-soft-gold"></span> Setor riil</div>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="chart"></canvas>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Breakdown Tahunan</h3>
+            <span>berdasarkan umur</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Umur</th>
+                  <th>Total Setor Nominal</th>
+                  <th>Total Setor Riil</th>
+                  <th>Nilai Investasi</th>
+                  <th>Nilai Riil</th>
+                </tr>
+              </thead>
+              <tbody id="tabelData"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="footer">
+          Simulasi ini menggunakan asumsi return stabil. Hasil investasi nyata dapat berubah.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function formatRupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function shortRupiah(value) {
+      if (value >= 1000000000) {
+        return "Rp" + (value / 1000000000).toFixed(1) + "M";
+      }
+
+      if (value >= 1000000) {
+        return "Rp" + (value / 1000000).toFixed(0) + "Jt";
+      }
+
+      if (value >= 1000) {
+        return "Rp" + (value / 1000).toFixed(0) + "Rb";
+      }
+
+      return "Rp" + Math.round(value);
+    }
+
+    function angka(id) {
+      return Number(document.getElementById(id).value);
+    }
+
+    function hitung() {
+      const modalAwal = angka("modalAwal");
+      const setoranBulanan = angka("setoranBulanan");
+      const returnTahunan = angka("returnTahunan") / 100;
+      const inflasiTahunan = angka("inflasiTahunan") / 100;
+      const umurMulai = angka("umurMulai");
+      const umurAkhir = angka("umurAkhir");
+
+      if (umurAkhir <= umurMulai) {
+        alert("Umur akhir harus lebih besar dari umur mulai.");
+        return;
+      }
+
+      const totalTahun = umurAkhir - umurMulai;
+      const totalBulan = totalTahun * 12;
+
+      const returnBulanan = Math.pow(1 + returnTahunan, 1 / 12) - 1;
+      const inflasiBulanan = Math.pow(1 + inflasiTahunan, 1 / 12) - 1;
+
+      let saldo = modalAwal;
+      let totalSetor = modalAwal;
+      let totalSetorRiil = modalAwal;
+
+      const data = [];
+
+      data.push({
+        umur: umurMulai,
+        totalSetor: totalSetor,
+        totalSetorRiil: totalSetorRiil,
+        nilaiInvestasi: saldo,
+        nilaiRiil: saldo
+      });
+
+      for (let bulan = 1; bulan <= totalBulan; bulan++) {
+        const faktorInflasi = Math.pow(1 + inflasiBulanan, bulan);
+
+        saldo = saldo * (1 + returnBulanan);
+        saldo = saldo + setoranBulanan;
+
+        totalSetor = totalSetor + setoranBulanan;
+        totalSetorRiil = totalSetorRiil + (setoranBulanan / faktorInflasi);
+
+        if (bulan % 12 === 0) {
+          const tahunKe = bulan / 12;
+          const umur = umurMulai + tahunKe;
+          const nilaiRiil = saldo / faktorInflasi;
+
+          data.push({
+            umur: umur,
+            totalSetor: totalSetor,
+            totalSetorRiil: totalSetorRiil,
+            nilaiInvestasi: saldo,
+            nilaiRiil: nilaiRiil
+          });
+        }
+      }
+
+      const akhir = data[data.length - 1];
+      const returnRiil = ((1 + returnTahunan) / (1 + inflasiTahunan)) - 1;
+
+      let status = "Setara inflasi";
+
+      if (returnRiil > 0) {
+        status = "Menang dari inflasi";
+      }
+
+      if (returnRiil < 0) {
+        status = "Kalah dari inflasi";
+      }
+
+      document.getElementById("nilaiAkhir").textContent = formatRupiah(akhir.nilaiInvestasi);
+      document.getElementById("totalSetor").textContent = formatRupiah(akhir.totalSetor);
+      document.getElementById("totalSetorRiil").textContent = formatRupiah(akhir.totalSetorRiil);
+      document.getElementById("nilaiRiil").textContent = formatRupiah(akhir.nilaiRiil);
+      document.getElementById("returnRiil").textContent = (returnRiil * 100).toFixed(2) + "% — " + status;
+
+      isiTabel(data);
+      gambarGrafik(data);
+    }
+
+    function isiTabel(data) {
+      const tbody = document.getElementById("tabelData");
+      tbody.innerHTML = "";
+
+      data.forEach(item => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${item.umur}</td>
+          <td>${formatRupiah(item.totalSetor)}</td>
+          <td>${formatRupiah(item.totalSetorRiil)}</td>
+          <td>${formatRupiah(item.nilaiInvestasi)}</td>
+          <td>${formatRupiah(item.nilaiRiil)}</td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function gambarGrafik(data) {
+      const canvas = document.getElementById("chart");
+      const wrapper = canvas.parentElement;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const widthCanvas = rect.width;
+      const heightCanvas = rect.height;
+
+      ctx.clearRect(0, 0, widthCanvas, heightCanvas);
+
+      const paddingLeft = 78;
+      const paddingRight = 24;
+      const paddingTop = 32;
+      const paddingBottom = 54;
+
+      const width = widthCanvas - paddingLeft - paddingRight;
+      const height = heightCanvas - paddingTop - paddingBottom;
+
+      const maxValue = Math.max(
+        ...data.map(d => d.nilaiInvestasi),
+        ...data.map(d => d.nilaiRiil),
+        ...data.map(d => d.totalSetor),
+        ...data.map(d => d.totalSetorRiil)
+      );
+
+      const minUmur = data[0].umur;
+      const maxUmur = data[data.length - 1].umur;
+
+      function xPos(umur) {
+        return paddingLeft + ((umur - minUmur) / (maxUmur - minUmur)) * width;
+      }
+
+      function yPos(value) {
+        return paddingTop + height - (value / maxValue) * height;
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 5; i++) {
+        const y = paddingTop + (height / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(paddingLeft, y);
+        ctx.lineTo(widthCanvas - paddingRight, y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(212,175,55,0.25)";
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.moveTo(paddingLeft, paddingTop);
+      ctx.lineTo(paddingLeft, heightCanvas - paddingBottom);
+      ctx.lineTo(widthCanvas - paddingRight, heightCanvas - paddingBottom);
+      ctx.stroke();
+
+      function drawLine(key, color, lineWidth, dash = []) {
+        ctx.beginPath();
+        ctx.setLineDash(dash);
+
+        data.forEach((item, index) => {
+          const x = xPos(item.umur);
+          const y = yPos(item[key]);
+
+          if (index === 0) {
+            ctx.moveTo(x, y);
+          } else {
+            ctx.lineTo(x, y);
+          }
+        });
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      drawLine("totalSetor", "rgba(140,140,140,0.86)", 2);
+      drawLine("totalSetorRiil", "rgba(143,122,52,0.95)", 2, [6, 6]);
+      drawLine("nilaiRiil", "rgba(255,255,255,0.9)", 2.4);
+      drawLine("nilaiInvestasi", "#d4af37", 3);
+
+      ctx.fillStyle = "rgba(255,255,255,0.62)";
+      ctx.font = "12px Segoe UI, Arial";
+      ctx.textAlign = "right";
+
+      for (let i = 0; i <= 5; i++) {
+        const value = maxValue - (maxValue / 5) * i;
+        const y = paddingTop + (height / 5) * i;
+        ctx.fillText(shortRupiah(value), paddingLeft - 10, y + 4);
+      }
+
+      ctx.textAlign = "center";
+      const step = Math.max(1, Math.floor(data.length / 7));
+
+      data.forEach((item, index) => {
+        if (index % step === 0 || index === data.length - 1) {
+          ctx.fillText(item.umur, xPos(item.umur), heightCanvas - paddingBottom + 24);
+        }
+      });
+    }
+
+    window.addEventListener("resize", hitung);
+
+    hitung();
+  </script>
+</body>
+</html>
